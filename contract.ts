@@ -78,10 +78,16 @@ export const taskToolInputSchema = z
       })
       .optional(),
     id: z.number().int().positive().optional(),
+    task_id: z.number().int().positive().optional(),
     cursor: z.number().int().nonnegative().optional(),
     lines: z.number().int().min(1).max(TAIL_MAX_LINES).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (input) => input.id === undefined || input.task_id === undefined || input.id === input.task_id,
+    { message: "id and task_id must match" },
+  )
+  .transform(({ task_id, ...input }) => ({ ...input, id: input.id ?? task_id }));
 export type TaskToolInput = z.infer<typeof taskToolInputSchema>;
 
 export const TASK_PARAMETERS = {
@@ -106,7 +112,7 @@ export const TASK_PARAMETERS = {
       type: "integer",
       minimum: 1,
       description:
-        "Task ID, numbered per thread. Required for read, tail, stop, and clear.",
+        "Task ID, numbered per thread. Required for read, tail, stop, and clear. Results return it as task_id; task_id is also accepted here.",
     },
     cursor: {
       type: "integer",
