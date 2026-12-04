@@ -68,6 +68,18 @@ test("task input validates Unicode titles and tail lines", () => {
 });
 
 
+test("task input accepts the task_id name that results use", () => {
+  assert.equal(taskToolInputSchema.parse({ action: "read", id: 3 }).id, 3);
+  assert.equal(taskToolInputSchema.parse({ action: "read", task_id: 3 }).id, 3);
+  assert.equal(taskToolInputSchema.parse({ action: "read", id: 3, task_id: 3 }).id, 3);
+  assert.throws(
+    () => taskToolInputSchema.parse({ action: "read", id: 3, task_id: 4 }),
+    /id and task_id must match/,
+  );
+  assert.throws(() => taskToolInputSchema.parse({ action: "read", taskId: 3 }));
+});
+
+
 test("ANSI control sequences are removed", () => {
   assert.equal(sanitizeOutput("\u001b[31mred\u001b[0m\n"), "red\n");
 });
