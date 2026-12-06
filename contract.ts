@@ -112,7 +112,12 @@ export const TASK_PARAMETERS = {
       type: "integer",
       minimum: 1,
       description:
-        "Task ID, numbered per thread. Required for read, tail, stop, and clear. Results return it as task_id; task_id is also accepted here.",
+        "Task ID, numbered per thread. Read, tail, stop, and clear require id or task_id. Results return it as task_id.",
+    },
+    task_id: {
+      type: "integer",
+      minimum: 1,
+      description: "Same as id, under the name results use. Give id or task_id; if both, they must match.",
     },
     cursor: {
       type: "integer",

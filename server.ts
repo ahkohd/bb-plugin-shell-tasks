@@ -104,7 +104,7 @@ function rowToSummary(row: TaskRow): TaskSummary {
 }
 
 function requiredId(input: TaskToolInput): number {
-  if (input.id === undefined) throw new Error(`${input.action} requires id`);
+  if (input.id === undefined) throw new Error(`${input.action} requires id or task_id`);
   return input.id;
 }
 

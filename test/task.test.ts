@@ -8,6 +8,7 @@ import {
   READ_MAX_BYTES,
   READ_MAX_LINES,
   TAIL_DEFAULT_LINES,
+  TASK_PARAMETERS,
   clearedTaskSummarySchema,
   hostSignals,
   sanitizeOutput,
@@ -77,6 +78,14 @@ test("task input accepts the task_id name that results use", () => {
     /id and task_id must match/,
   );
   assert.throws(() => taskToolInputSchema.parse({ action: "read", taskId: 3 }));
+});
+
+
+test("the advertised task parameters are the ones the input accepts", () => {
+  assert.deepEqual(
+    Object.keys(TASK_PARAMETERS.properties).sort(),
+    Object.keys(taskToolInputSchema.in.shape).sort(),
+  );
 });
 
 
