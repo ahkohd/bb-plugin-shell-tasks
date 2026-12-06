@@ -42,8 +42,8 @@ function harness(dataDir: string) {
   return { completions, context };
 }
 
-async function eventually(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
+async function eventually(check: () => boolean, attempts = 50): Promise<void> {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     if (check()) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
@@ -294,26 +294,30 @@ test("tasks start, stream, fail, stop and clear", async () => {
       TASK_ENV,
       context,
     );
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.match(manager.tail("stopped", dataDir).output, /^\d+\n$/);
+    await eventually(() => manager.tail("stopped", dataDir).output !== "", 500);
+    const sleepOutput = manager.tail("stopped", dataDir).output;
+    assert.match(sleepOutput, /^\d+\n$/);
     const stoppedResult = await manager.stop("stopped", stopped.pid, "requested");
     assert.equal(stoppedResult.status, "stopped");
-    assert.equal(processGroupAlive(stopped.pid), false);
+    assert.throws(() => process.kill(Number(sleepOutput), 0), { code: "ESRCH" });
+    await eventually(() => !processGroupAlive(stopped.pid));
     await eventually(() => completions.length === 3);
     assert.equal(completions[2].notify, false);
 
     const stubborn = await manager.start(
       "stubborn",
-      `node -e "process.on('SIGTERM',()=>{}); setInterval(()=>{},1000)"`,
+      `node -e "process.on('SIGTERM',()=>{}); console.log('ready', process.pid); setInterval(()=>{},1000)"`,
       process.cwd(),
       TASK_ENV,
       context,
     );
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await eventually(() => /ready \d+/.test(manager.tail("stubborn", dataDir).output), 500);
+    const stubbornNodePid = Number(/ready (\d+)/.exec(manager.tail("stubborn", dataDir).output)?.[1]);
     const stopStartedAt = Date.now();
     await manager.stop("stubborn", stubborn.pid, "requested");
     assert.ok(Date.now() - stopStartedAt >= 4_900);
-    assert.equal(processGroupAlive(stubborn.pid), false);
+    assert.throws(() => process.kill(stubbornNodePid, 0), { code: "ESRCH" });
+    await eventually(() => !processGroupAlive(stubborn.pid));
     await eventually(() => completions.length === 4);
     assert.equal(completions[3].notify, false);
 
