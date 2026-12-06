@@ -3,10 +3,10 @@
   "sdkVersion": "0.5.29",
   "artifactFormatVersion": 1,
   "pluginId": "shell-tasks",
-  "pluginVersion": "0.1.44",
+  "pluginVersion": "0.1.45",
   "builtWith": {
     "bbVersion": "0.44.0",
     "pluginSdkVersion": "0.5.29"
   },
-  "artifactDigest": "914f8dfe3a16aa178925af1cf2fba8216656cbcbb1f9195576057163e71803e3"
+  "artifactDigest": "74dded9c835caa60e03dab55729d979c24b781514f7def89b32669969b7f7c19"
 }
